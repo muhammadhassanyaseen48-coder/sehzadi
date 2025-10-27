@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Maafi bhi tum se, aur mohabbat bhi tum hi se</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#fff6f9; /* soft pink */
+      --paper:#fffdf9;
+      --accent:#e89dbf;
+      --accent-2:#d77aa8;
+      --gold:rgba(255,215,180,0.9);
+      --text:#222;
+      --muted:#6b6b6b;
+      --maxw:520px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;padding:20px;background:linear-gradient(180deg,var(--bg),#fff);font-family:Poppins,system-ui,-apple-system;display:flex;align-items:center;justify-content:center}
+
+    .stage{width:100%;max-width:900px;display:flex;align-items:center;justify-content:center;flex-direction:column}
+
+    /* envelope container */
+    .envelope-wrap{width:92vw;max-width:var(--maxw);aspect-ratio:4/3;position:relative;display:flex;align-items:center;justify-content:center}
+    .envelope{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+
+    /* flap & body */
+    .flap{position:absolute;left:3%;right:3%;top:4%;height:55%;background:linear-gradient(180deg,#ffe8ef,#ffdbe8);border-radius:14px;box-shadow:0 14px 40px rgba(160,50,90,0.12);transform-origin:top center;transition:transform .9s cubic-bezier(.2,.9,.2,1);z-index:6;border:1px solid rgba(255,255,255,0.6)}
+    .body-envelope{position:absolute;left:5%;right:5%;bottom:6%;top:28%;background:linear-gradient(180deg,var(--paper),#fff);border-radius:12px;box-shadow:0 8px 26px rgba(40,10,20,0.06);overflow:hidden;border:1px solid rgba(200,160,170,0.12)}
+
+    /* shimmer/glow when open */
+    .glow{position:absolute;inset:0;border-radius:14px;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .6s}
+    .glow.show{opacity:1;background:radial-gradient(400px 120px at 50% 30%, rgba(255,230,220,0.5), transparent 30%)}
+
+    /* seal */
+    .seal{position:absolute;left:50%;transform:translateX(-50%);top:30%;width:74px;height:74px;background:radial-gradient(circle at 30% 30%,#ffd6e2,#f7a8c0);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,0.12);z-index:8;border:1px solid rgba(255,255,255,0.6)}
+    .seal::after{content:'❤';font-size:26px;color:#7b1030}
+
+    /* letter */
+    .letter{width:88%;max-width:420px;height:74%;background:linear-gradient(180deg,var(--paper),#fff);border-radius:10px;box-shadow:0 12px 34px rgba(20,10,10,0.06);padding:26px 20px;transform:translateY(120%);transition:transform .9s cubic-bezier(.2,.9,.2,1) .04s;position:relative;overflow:auto;border:1px solid rgba(220,180,190,0.2)}
+    .letter.open{transform:translateY(6%)}
+
+    h1.title{font-family:'Dancing Script',cursive;margin:0 0 8px 0;font-size:22px;color:#8b2b4a;text-align:center}
+    .subtitle{font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px}
+    .message{color:var(--text);line-height:1.8;font-size:15px;white-space:pre-line;text-align:right}
+
+    .p{opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .6s ease}
+    .p.show{opacity:1;transform:translateY(0)}
+
+    /* signature */
+    .signature{display:flex;justify-content:flex-end;align-items:center;margin-top:12px}
+    .sig-name{font-family:'Dancing Script',cursive;font-size:20px;color:#7b2a49}
+
+    /* controls */
+    .controls{display:flex;gap:10px;justify-content:center;margin-top:12px}
+    .btn{background:linear-gradient(180deg,var(--accent),var(--accent-2));color:white;border:none;padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:700;box-shadow:0 8px 22px rgba(215,120,150,0.18)}
+    .btn.ghost{background:transparent;color:var(--accent);border:2px solid rgba(230,150,180,0.18)}
+
+    /* rose corner */
+    .rose{position:absolute;right:8px;bottom:8px;width:96px;height:96px;opacity:0;transform:translateY(10px);transition:opacity .9s,transform .9s;z-index:7}
+    .rose.show{opacity:1;transform:translateY(0)}
+
+    /* hearts floating */
+    .hearts{position:absolute;inset:0;pointer-events:none}
+    .heart{position:absolute;bottom:14%;width:14px;height:14px;opacity:0.95;transform:rotate(-45deg);animation:floatUp 6s infinite ease-in}
+    .heart::before,.heart::after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:linear-gradient(180deg,var(--accent),var(--accent-2))}
+    .heart::before{left:7px}
+    .heart::after{top:7px}
+    @keyframes floatUp{0%{opacity:0;transform:translateY(0)scale(.6)rotate(-45deg)}10%{opacity:1}100%{opacity:0;transform:translateY(-420px)scale(1.05)rotate(-45deg)}}
+
+    /* music control */
+    .music{position:fixed;left:16px;bottom:16px;background:linear-gradient(180deg,#fff,#fffefc);padding:8px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.08);display:flex;align-items:center;gap:8px;font-size:14px}
+    .music button{background:transparent;border:0;cursor:pointer;font-size:18px}
+
+    /* responsive */
+    @media (max-width:420px){
+      .envelope-wrap{aspect-ratio:1/1.15}
+      .rose{width:72px;height:72px}
+      h1.title{font-size:20px}
+      .letter{padding:18px}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="envelope-wrap" id="wrap">
+      <div class="envelope" id="envelope">
+        <div class="flap" id="flap"></div>
+        <div class="glow" id="glow"></div>
+        <div class="seal" id="seal" aria-hidden="true"></div>
+        <div class="body-envelope"></div>
+
+        <div class="letter" id="letter" role="article" aria-label="Romantic message">
+          <h1 class="title">Maafi bhi tum se, aur mohabbat bhi tum hi se</h1>
+          <div class="subtitle">Ek paighaam dil se — sirf ap ke liye</div>
+
+          <div class="message" id="message">
+            <div class="p" id="p1">Shehzadi❤💕,</div>
+            <div class="p" id="p2">Ap meri zindagi ka wo hissa hain jahan se sab kuch khoobsurat lagne lagta hai. Ap meri muskurahat ka sabab hain, meri har dua ka pehla lafz hain, aur meri har subah ka sabse pyara ehsaas hain.</div>
+            <div class="p" id="p3">Jab ap hanshti hain na, lagta hai duniya thodi si aur roshan ho gayi. Apka har lafz, har nazar, har aadat meri zindagi ko apna rang deti hai.</div>
+            <div class="p" id="p4">Kabhi kabhi main sochta hoon, agar ap na hoti to meri duniya kitni adhoori hoti… Ap sirf meri zindagi ka ek hissa nahi ho — ap meri zindagi ho.</div>
+            <div class="p" id="p5">Apne mujhe samjha, sambhala, aur mujhe apna bana ke meri har kami khubsurti me badal di. Main har din Allah ka shukar ada karta hoon ke usne mujhe ap jaisi insan di.</div>
+            <div class="p" id="p6">Shehzadi… ap meri dua bhi ho, aur meri dua ka jawab bhi. 💖</div>
+            <div class="p" id="p7">Aur ek baat… apne promise kiya tha ke har baat mujhe bataogi — to plzzzz ab batao, kya hua? Mujhe lagta hai ap takleef me hain… aur mujhe bura lagta hai jab ap khamosh hoti hain. 💔</div>
+            <div class="p" id="p8" style="text-align:left;margin-top:10px;">– Apka piddo 💕</div>
+          </div>
+
+          <div class="signature" aria-hidden="true">
+            <div class="sig-name">– Apka piddo</div>
+          </div>
+
+          <div class="controls">
+            <button class="btn" id="forgiveBtn">Kholo 💌</button>
+            <button class="btn ghost" id="replayBtn">Dobara kholna</button>
+          </div>
+
+        </div>
+
+        <!-- rose SVG (inline, small & elegant) -->
+        <svg class="rose" id="rose" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="1">
+              <stop offset="0" stop-color="#ffd1df" />
+              <stop offset="1" stop-color="#e88fb3" />
+            </linearGradient>
+          </defs>
+          <g transform="translate(8,6)">
+            <path d="M56 4c-8 0-20 6-28 18-6 8-6 16-2 22 4 6 12 14 30 12 16-2 24-12 30-20 6-8 2-22-10-32C76 6 68 4 56 4z" fill="url(#g1)" opacity="0.95"/>
+            <path d="M36 66c8 6 18 8 30 8s22-4 28-10" fill="none" stroke="#e07fa0" stroke-width="3" stroke-linecap="round"/>
+            <path d="M64 74v34" stroke="#7b1030" stroke-width="3" stroke-linecap="round"/>
+            <path d="M64 74c-8 6-18 8-28 12" stroke="#c65b7c" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>
+
+        <div class="hearts" id="hearts" aria-hidden="true"></div>
+
+      </div>
+    </div>
+
+    <div class="hint" id="hint">Envelope ko touch / click karo — khulega aur paighaam nazar aayega</div>
+  </div>
+
+  <!-- Music (add your mp3 file URL to the src below) -->
+  <div class="music" id="musicControl" aria-hidden="false">
+    <audio id="bgm" loop preload="none">
+      <!-- Replace the empty src with your hosted mp3, e.g. "audio/piano.mp3" or a direct URL -->
+      <source id="bgmSrc" src="" type="audio/mpeg">
+      Your browser does not support the audio element.
+    </audio>
+    <button id="playMusic" title="Play music">🎵</button>
+    <div style="color:var(--muted);font-size:13px">Music (tap to play)</div>
+  </div>
+
+  <script>
+    const envelope = document.getElementById('envelope');
+    const flap = document.getElementById('flap');
+    const seal = document.getElementById('seal');
+    const letter = document.getElementById('letter');
+    const pEls = Array.from(document.querySelectorAll('.p'));
+    const heartsWrap = document.getElementById('hearts');
+    const forgiveBtn = document.getElementById('forgiveBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const rose = document.getElementById('rose');
+    const glow = document.getElementById('glow');
+    const hint = document.getElementById('hint');
+
+    const bgm = document.getElementById('bgm');
+    const bgmSrc = document.getElementById('bgmSrc');
+    const playMusic = document.getElementById('playMusic');
+
+    let opened = false;
+
+    function openEnvelope(){
+      if(opened) return;
+      opened = true;
+      // flap open
+      flap.style.transform = 'rotateX(180deg)';
+      seal.style.transform = 'scale(.6) translateY(-12px)';
+      seal.style.opacity = '0';
+
+      // shimmer
+      glow.classList.add('show');
+
+      setTimeout(()=>{
+        letter.classList.add('open');
+        // reveal lines like handwriting
+        pEls.forEach((el,i)=>{
+          setTimeout(()=> el.classList.add('show'), 350 + i*420);
+        });
+        // show rose
+        setTimeout(()=> rose.classList.add('show'), 900);
+        createHearts(10);
+        // try to play music only after user interaction (opening counts as interaction)
+        playIfAvailable();
+      },520);
+
+      hint.style.opacity = '0';
+    }
+
+    function closeEnvelope(){
+      opened = false;
+      flap.style.transform = '';
+      seal.style.transform = '';
+      seal.style.opacity = '1';
+      letter.classList.remove('open');
+      pEls.forEach(el=> el.classList.remove('show'));
+      heartsWrap.innerHTML = '';
+      rose.classList.remove('show');
+      glow.classList.remove('show');
+      hint.style.opacity = '1';
+    }
+
+    envelope.addEventListener('click', openEnvelope);
+    forgiveBtn.addEventListener('click', (e)=>{ e.stopPropagation(); openEnvelope(); });
+    replayBtn.addEventListener('click',(e)=>{ e.stopPropagation(); closeEnvelope(); setTimeout(openEnvelope,160); });
+
+    // hearts
+    function createHearts(n){
+      for(let i=0;i<n;i++){
+        const s = document.createElement('div');
+        s.className = 'heart';
+        s.style.left = (8 + Math.random()*84) + '%';
+        s.style.animationDuration = (4 + Math.random()*5) + 's';
+        heartsWrap.appendChild(s);
+        setTimeout(()=> s.remove(), 6200);
+      }
+    }
+
+    // play music only if src is set
+    function playIfAvailable(){
+      if(!bgmSrc.src) return; // no source provided
+      // attempt to play (user already interacted by clicking)
+      bgm.play().then(()=>{ playMusic.textContent = '⏸'; }).catch(()=>{ /* autoplay blocked */});
+    }
+
+    playMusic.addEventListener('click', ()=>{
+      if(!bgmSrc.src){
+        alert('Music file nahi dala gaya. Ap apna mp3 upload karke yahan src attribute me link laga do.');
+        return;
+      }
+      if(bgm.paused) bgm.play().then(()=> playMusic.textContent='⏸').catch(()=>{}); else bgm.pause(), playMusic.textContent='🎵';
+    });
+
+    // keyboard accessibility
+    envelope.setAttribute('tabindex','0');
+    envelope.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' ') openEnvelope(); });
+
+    // small-screen tweak
+    function adjustSmall(){ const w=window.innerWidth; if(w<340){ document.querySelector('.letter').style.padding='14px' }}
+    window.addEventListener('resize', adjustSmall); adjustSmall();
+
+  </script>
+
+  <!-- HOW TO USE:
+    - To add music: replace the <source id="bgmSrc" src=""> src attribute with a URL to your mp3.
+      Example: <source id="bgmSrc" src="audio/piano.mp3" type="audio/mpeg">
+    - You can also put the mp3 file in the same folder and reference it directly.
+    - The page is responsive and mobile-first.
+  -->
+</body>
+</html>
